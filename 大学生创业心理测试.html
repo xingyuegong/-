@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学生创业心理测试——你适合创业吗？</title>
+<style>
+  body {
+    font-family: "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+    margin: 0;
+    padding: 0;
+    color: #333;
+  }
+  .container {
+    max-width: 800px;
+    margin: 30px auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    padding: 30px 40px;
+  }
+  h1 {
+    text-align: center;
+    color: #2c3e50;
+  }
+  .question {
+    margin-bottom: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    background: #f8f9fa;
+    transition: 0.3s;
+  }
+  .question:hover {
+    background: #f1f3f5;
+  }
+  .options label {
+    display: block;
+    margin: 6px 0;
+    cursor: pointer;
+  }
+  button {
+    display: block;
+    margin: 30px auto;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover {
+    background-color: #2980b9;
+  }
+
+  /* 漂亮弹窗 */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+  }
+  .modal-content {
+    background: #fff;
+    margin: 15% auto;
+    padding: 30px;
+    border-radius: 20px;
+    width: 80%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    animation: pop 0.4s ease-out;
+  }
+  @keyframes pop {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .close {
+    background-color: #3498db;
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 15px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>大学生创业心理测试——你适合创业吗？</h1>
+  <form id="quizForm">
+    <div id="questions"></div>
+    <button type="button" onclick="calculateScore()">提交测试</button>
+  </form>
+</div>
+
+<!-- 漂亮弹窗 -->
+<div id="resultModal" class="modal">
+  <div class="modal-content">
+    <h2>测试结果</h2>
+    <p id="scoreText"></p>
+    <button class="close" onclick="closeModal()">确定</button>
+  </div>
+</div>
+
+<script>
+const questionsData = [
+  {q:"你在哪一种条件下，会决定创业？",o:["等有工作经验","等有经济实力","等找到投资","现在就创业","边工作边琢磨"],a:"现在就创业"},
+  {q:"你认为创业成功的关键是？",o:["资金实力","好点子","优秀团队","社会关系","专利技术"],a:"优秀团队"},
+  {q:"以下哪项是创业公司生存的必要因素？",o:["灵活性","成本控制","可复制性","可扩展性","健康现金流"],a:"健康现金流"},
+  {q:"开始创业后你立刻做的第一件事情是？",o:["找钱找VC","写商业计划书","找创业伙伴","研发产品","选办公地点"],a:"研发产品"},
+  {q:"创业公司应该？",o:["低调苦干","努力宣传","顺其自然","联合推广"],a:"努力宣传"},
+  {q:"招聘员工时最重要的是？",o:["学历高低","朋友推荐","成本高低","工作经验"],a:"工作经验"},
+  {q:"产品进入市场的最佳策略是？",o:["价格低廉","广告投入","口碑营销","品质过硬"],a:"品质过硬"},
+  {q:"和投资人交流最有效的方式是？",o:["现场演示","商业计划书","样品测试","朋友引荐","财务顾问代理"],a:"样品测试"},
+  {q:"选择投资人的关键因素是？",o:["知名机构","不设对赌","估值高","出钱快","谁都行"],a:"谁都行"},
+  {q:"VC最看重的因素是？",o:["商业模式","定位","团队","现金流","销售合约"],a:"团队"},
+  {q:"以下哪句话说明VC没兴趣？",o:["太忙","项目偏早","等领投","行业不熟","以上皆是"],a:"以上皆是"},
+  {q:"团队51%股份就绝对控制公司？",o:["正确","错误"],a:"错误"},
+  {q:"CEO首要的工作责任是？",o:["远景规划","销售销售销售","管理","研发","融资"],a:"销售销售销售"},
+  {q:"凝聚团队最好办法是？",o:["期权","公司文化","CEO魅力","高工资","激情"],a:"公司文化"},
+  {q:"财务预测中最重要的是？",o:["销售增长","毛利率","成本分析","资产负债表"],a:"销售增长"},
+  {q:"日常运营中最重要的是？",o:["存档","业绩跟踪","培训","奖惩","流程认证"],a:"业绩跟踪"},
+  {q:"日常运营中最棘手的问题？",o:["人的管理","销售增长","研发速度","资金到位","扩张力度"],a:"人的管理"},
+  {q:"推广效果的衡量标准是？",o:["广告投入量","推广精准度","品质保证","投入产出比","打折力度","市场渗透率"],a:"投入产出比"},
+  {q:"防止竞争的最有效手段？",o:["专利","包装","质量检查","新产品研发","抢占市场"],a:"抢占市场"},
+  {q:"第一个大客户是土财主，你会？",o:["标准服务","指导他","修理他","全方位服务+辅导"],a:"全方位服务+辅导"},
+  {q:"创业公司最大风险是？",o:["市场变化","融资成败","研发速度","CEO能力","决策机制"],a:"CEO能力"},
+  {q:"现金不足三个月时应？",o:["启动融资","股东追加","削减成本","银行贷款","交出存折"],a:"削减成本"},
+  {q:"创始人矛盾时你会？",o:["坚持原则","离开重来","求同存异","引入新人"],a:"求同存异"},
+  {q:"理想退出方式？",o:["上市","被收购","团队回购","高额分红","以上都是"],a:"以上都是"}
+];
+
+const container = document.getElementById("questions");
+questionsData.forEach((item,i)=>{
+  const div=document.createElement("div");
+  div.className="question";
+  div.innerHTML=`<strong>${i+1}. ${item.q}</strong><div class="options">`+
+    item.o.map(opt=>`<label><input type="radio" name="q${i}" value="${opt}"> ${opt}</label>`).join('')+
+    `</div>`;
+  container.appendChild(div);
+});
+
+function calculateScore(){
+  let score=0;
+  questionsData.forEach((item,i)=>{
+    const checked=document.querySelector(`input[name='q${i}']:checked`);
+    if(checked && checked.value===item.a){score++;}
+  });
+  let comment="";
+  if(score<=8) comment="你暂时还不具备创业的基本知识，不建议贸然创业哦。";
+  else if(score<=16) comment="你在梦想与现实之间徘徊，有潜力但需更多准备。";
+  else comment="你已具备良好的创业基础，可以大胆行动啦！";
+  document.getElementById("scoreText").innerHTML=`你的得分是 <b>${score}</b> 分<br>${comment}`;
+  document.getElementById("resultModal").style.display="block";
+}
+
+function closeModal(){
+  document.getElementById("resultModal").style.display="none";
+}
+</script>
+</body>
+</html>
